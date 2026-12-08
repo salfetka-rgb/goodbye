@@ -418,9 +418,14 @@ function start() {
   app.classList.add('started');
   app.style.cursor = 'default';
 
-  audio.play()
-    .then(() => fade(.4, 5000))
-    .catch(() => {});
+audio.play()
+  .then(() => {
+    console.log('Музыка запущена!');
+    fade(.4, 5000);
+  })
+  .catch(error => {
+    alert('Ошибка музыки: ' + error.name + ' — ' + error.message);
+  });
 
   lines.forEach((line, i) => {
     setTimeout(() => {
