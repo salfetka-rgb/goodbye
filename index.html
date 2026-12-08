@@ -1,83 +1,458 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050403">
 <title>·</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Onest:wght@300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Onest:wght@200;300;400&display=swap" rel="stylesheet">
+
 <style>
-:root{--amber:#ff9a2e;--cream:#efe3d0;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Onest",-apple-system,Arial,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#000;color:var(--cream);overflow:hidden}
-#app{position:relative;width:100%;max-width:440px;height:100%;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
-padding:calc(32px + env(safe-area-inset-top)) 32px calc(32px + env(safe-area-inset-bottom));text-align:center;cursor:pointer}
-@media(min-width:600px){#app{border:1px solid rgba(255,154,46,.12);border-radius:28px;height:min(100%,900px);margin:auto}html{display:flex}}
-.lamp{position:relative;width:140px;height:140px;margin-bottom:9vh;opacity:.55;transition:opacity 10s ease-in}
-.lamp::before{content:"";position:absolute;inset:48px;border-radius:50%;background:var(--amber);
-box-shadow:0 0 40px 16px rgba(255,154,46,.5),0 0 120px 50px rgba(255,154,46,.2);animation:breathe 5s ease-in-out infinite;transition:all 10s ease-in}
-.started .lamp{opacity:1}
-.out .lamp{opacity:0}
-.out .lamp::before{box-shadow:0 0 0 0 rgba(255,154,46,0),0 0 0 0 rgba(255,154,46,0);background:#2a1500;animation:none;transform:scale(.4)}
-@keyframes breathe{50%{transform:scale(1.18)}}
-.lines{min-height:200px;display:flex;flex-direction:column;gap:22px}
-.lines p{font-family:var(--serif);font-size:29px;line-height:1.25;opacity:0;transition:opacity 2.4s ease}
-.lines p.show{opacity:1}
-.lines p.fade{opacity:0;transition:opacity 6s ease}
-.hint{position:absolute;bottom:calc(6vh + env(safe-area-inset-bottom));font-family:var(--sans);font-weight:300;font-size:14px;color:rgba(239,227,208,.4);transition:opacity 1.2s}
-.started .hint{opacity:0;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.lamp::before{animation:none}}
+:root {
+  --amber: #ff9a2e;
+  --cream: #efe3d0;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Onest', sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: #050403;
+  color: var(--cream);
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: 100%;
+  min-height: 500px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 28px;
+  text-align: center;
+  cursor: pointer;
+  isolation: isolate;
+}
+
+/* Background */
+
+.ambient {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255,126,30,.085) 0%,
+    rgba(130,55,15,.035) 35%,
+    transparent 70%
+  );
+  filter: blur(25px);
+  opacity: .8;
+  transition: opacity 18s ease-in-out;
+  z-index: -2;
+}
+
+.started .ambient {
+  opacity: 1;
+}
+
+.out .ambient {
+  opacity: 0;
+}
+
+/* Noise */
+
+.noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .055;
+  z-index: 5;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+
+/* Top label */
+
+.top-label {
+  position: absolute;
+  top: 10%;
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 300;
+  letter-spacing: 5px;
+  color: rgba(239,227,208,.25);
+  transition: opacity 3s;
+}
+
+.started .top-label {
+  opacity: 0;
+}
+
+/* Dust */
+
+.dust {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255,184,104,.65);
+  box-shadow: 0 0 8px rgba(255,154,46,.5);
+  animation: float 9s ease-in-out infinite alternate;
+  opacity: .35;
+}
+
+.d1 { top: 22%; left: 23%; animation-delay: -2s; }
+.d2 { top: 30%; right: 19%; animation-delay: -5s; }
+.d3 { top: 48%; left: 14%; animation-delay: -1s; }
+.d4 { top: 58%; right: 16%; animation-delay: -6s; }
+.d5 { top: 72%; left: 30%; animation-delay: -3s; }
+.d6 { top: 18%; right: 35%; animation-delay: -4s; }
+
+@keyframes float {
+  from { transform: translateY(0); opacity: .12; }
+  to { transform: translateY(-18px); opacity: .6; }
+}
+
+.out .dust {
+  opacity: 0;
+  transition: opacity 8s;
+}
+
+/* Lamp */
+
+.lamp {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  margin-bottom: 6vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: .55;
+  transition: opacity 14s ease-in-out;
+}
+
+.started .lamp {
+  opacity: 1;
+}
+
+.out .lamp {
+  opacity: 0;
+}
+
+.ring {
+  position: absolute;
+  border: 1px solid rgba(255,154,46,.08);
+  border-radius: 50%;
+  transition: opacity 14s ease-in-out;
+}
+
+.ring.one {
+  width: 115px;
+  height: 115px;
+}
+
+.ring.two {
+  width: 155px;
+  height: 155px;
+  border-color: rgba(255,154,46,.045);
+}
+
+.ring.three {
+  width: 190px;
+  height: 190px;
+  border-color: rgba(255,154,46,.025);
+}
+
+.core {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffb45e;
+  box-shadow:
+    0 0 20px 8px rgba(255,154,46,.65),
+    0 0 65px 25px rgba(255,130,30,.3),
+    0 0 140px 55px rgba(255,110,20,.13);
+
+  animation: breathe 5s ease-in-out infinite;
+
+  transition:
+    opacity 14s ease-in-out,
+    background 14s ease-in-out,
+    box-shadow 14s ease-in-out;
+}
+
+.started .core {
+  background: #ffc27a;
+}
+
+.out .core {
+  opacity: 0;
+  background: #ff9a2e;
+  box-shadow:
+    0 0 35px 15px rgba(255,154,46,.25),
+    0 0 100px 55px rgba(255,130,30,.12),
+    0 0 180px 100px rgba(255,110,20,.04);
+  animation: none;
+}
+
+.out .ring {
+  opacity: 0;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(.9); }
+  50% { transform: scale(1.2); }
+}
+
+/* Text */
+
+.lines {
+  position: relative;
+  width: 100%;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 25px;
+}
+
+.lines p {
+  font-family: var(--serif);
+  font-size: clamp(26px, 7vw, 32px);
+  font-weight: 300;
+  line-height: 1.3;
+  letter-spacing: .2px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 3s ease,
+    transform 3s ease;
+}
+
+.lines p.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.lines p.fade {
+  opacity: 0;
+  transform: translateY(-5px);
+  transition: opacity 6s ease, transform 6s ease;
+}
+
+/* Separator */
+
+.separator {
+  width: 35px;
+  height: 1px;
+  margin-top: 35px;
+  background: var(--amber);
+  opacity: .25;
+  transition: opacity 4s, width 4s;
+}
+
+.started .separator {
+  opacity: 0;
+  width: 0;
+}
+
+/* Hint */
+
+.hint {
+  position: absolute;
+  bottom: 9%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  font-family: var(--sans);
+  font-weight: 200;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: rgba(239,227,208,.35);
+  transition: opacity 2s;
+}
+
+.hint-line {
+  width: 1px;
+  height: 25px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(255,154,46,.6)
+  );
+  animation: hintPulse 2.5s infinite;
+}
+
+@keyframes hintPulse {
+  50% {
+    opacity: .25;
+    transform: scaleY(.6);
+  }
+}
+
+.started .hint {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 600px) {
+  #app {
+    height: min(94vh, 900px);
+    border: 1px solid rgba(255,154,46,.07);
+    border-radius: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+  }
+}
 </style>
 </head>
+
 <body>
-<div id="app" role="button" tabindex="0">
-  <div class="lamp"></div>
+
+<div id="app" role="button" tabindex="0" aria-label="Открыть послание">
+
+  <div class="ambient"></div>
+  <div class="noise"></div>
+
+  <div class="top-label">БЕЗ НАЗВАНИЯ</div>
+
+  <div class="dust d1"></div>
+  <div class="dust d2"></div>
+  <div class="dust d3"></div>
+  <div class="dust d4"></div>
+  <div class="dust d5"></div>
+  <div class="dust d6"></div>
+
+  <div class="lamp">
+    <div class="ring three"></div>
+    <div class="ring two"></div>
+    <div class="ring one"></div>
+    <div class="core"></div>
+  </div>
+
   <div class="lines">
     <p>Я люблю тебя.</p>
     <p>Надеюсь, ты будешь счастлива.</p>
     <p>Спасибо за всё. Мне очень жаль, что так вышло.</p>
   </div>
-  <div class="hint">нажми, чтобы открыть</div>
+
+  <div class="separator"></div>
+
+  <div class="hint">
+    <div class="hint-line"></div>
+    <span>НАЖМИ, ЧТОБЫ ОТКРЫТЬ</span>
+  </div>
+
 </div>
+
 <script>
-/* ====== ПЕСНЯ ======
-   Положи файл в папку audio и назови: milkovsky.mp3 */
 const SONG = 'audio/milkovsky.mp3';
-/* ==================== */
 
 const app = document.getElementById('app');
 const lines = document.querySelectorAll('.lines p');
+
 const audio = new Audio(SONG);
-audio.volume = 0; audio.preload = 'auto';
+audio.volume = 0;
+audio.preload = 'auto';
+
 let started = false;
 
 function fade(to, ms, done) {
-  const from = audio.volume, t0 = performance.now();
-  (function step(t) {
+  const from = audio.volume;
+  const t0 = performance.now();
+
+  function step(t) {
     const p = Math.min(1, (t - t0) / ms);
-    audio.volume = Math.max(0, Math.min(1, from + (to - from) * p));
-    if (p < 1) requestAnimationFrame(step); else { if (to === 0) audio.pause(); done && done(); }
-  })(t0);
+
+    audio.volume = Math.max(
+      0,
+      Math.min(1, from + (to - from) * p)
+    );
+
+    if (p < 1) {
+      requestAnimationFrame(step);
+    } else {
+      if (to === 0) audio.pause();
+      if (done) done();
+    }
+  }
+
+  requestAnimationFrame(step);
 }
 
 function start() {
-  if (started) return; started = true;
+  if (started) return;
+
+  started = true;
+
   app.classList.add('started');
   app.style.cursor = 'default';
-  audio.play().then(() => fade(.4, 4000)).catch(() => {});
-  lines.forEach((l, i) => setTimeout(() => l.classList.add('show'), 2500 + i * 4800));
-  const last = 2500 + (lines.length - 1) * 4800;
-  setTimeout(() => {              // после третьей строки: тишина, затем огонёк гаснет
+
+  audio.play()
+    .then(() => fade(.4, 5000))
+    .catch(() => {});
+
+  lines.forEach((line, i) => {
+    setTimeout(() => {
+      line.classList.add('show');
+    }, 2500 + i * 5000);
+  });
+
+  const last = 2500 + (lines.length - 1) * 5000;
+
+  setTimeout(() => {
     app.classList.add('out');
-    fade(0, 10000);
-    setTimeout(() => lines.forEach(l => l.classList.add('fade')), 3000);
-  }, last + 5000);
+
+    fade(0, 14000);
+
+    setTimeout(() => {
+      lines.forEach(line => {
+        line.classList.add('fade');
+      });
+    }, 3000);
+
+  }, last + 6500);
 }
+
 app.addEventListener('click', start);
-app.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') start(); });
+
+app.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    start();
+  }
+});
 </script>
+
 </body>
 </html>
